@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Talks Today</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+
+    header {
+      background-color: #333;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .search-container {
+      margin-top: 1rem;
+    }
+
+    #search {
+      padding: 0.5rem;
+      width: 80%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    #schedule {
+      width: 90%;
+      max-width: 800px;
+      margin: 2rem auto;
+    }
+
+    .talk {
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+      padding: 1rem;
+    }
+
+    .talk h2 {
+      margin-top: 0;
+    }
+
+    .talk .time {
+      font-weight: bold;
+      color: #555;
+    }
+
+    .talk .speakers {
+      font-style: italic;
+      color: #777;
+    }
+
+    .talk .category {
+      display: inline-block;
+      background-color: #eee;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      margin-right: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .break {
+      background-color: #eee;
+      text-align: center;
+      padding: 1rem;
+      font-weight: bold;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tech Talks Today</h1>
+    <div class="search-container">
+      <input type="text" id="search" placeholder="Search by category...">
+    </div>
+  </header>
+  <main id="schedule">
+    <!-- Schedule will be dynamically generated here -->
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const scheduleElement = document.getElementById('schedule');
+      const searchInput = document.getElementById('search');
+      const talks = [
+        {
+          "title": "The Future of JavaScript Frameworks",
+          "speakers": ["Jane Doe"],
+          "category": ["JavaScript", "Web Development"],
+          "duration": 60,
+          "description": "A deep dive into the trends and future of popular JavaScript frameworks like React, Vue, and Angular."
+        },
+        {
+          "title": "Building Scalable APIs with Node.js",
+          "speakers": ["John Smith"],
+          "category": ["Node.js", "API", "Backend"],
+          "duration": 60,
+          "description": "Learn how to design and build APIs that can handle high traffic and scale effectively."
+        },
+        {
+          "title": "CSS Grid and Flexbox for Modern Layouts",
+          "speakers": ["Emily White"],
+          "category": ["CSS", "Frontend"],
+          "duration": 60,
+          "description": "Master the art of creating complex and responsive layouts with CSS Grid and Flexbox."
+        },
+        {
+          "title": "Introduction to Machine Learning with Python",
+          "speakers": ["David Green", "Sarah Brown"],
+          "category": ["Python", "Machine Learning"],
+          "duration": 60,
+          "description": "A beginner-friendly introduction to the world of machine learning using Python and popular libraries."
+        },
+        {
+          "title": "DevOps for Dummies",
+          "speakers": ["Michael Black"],
+          "category": ["DevOps", "CI/CD"],
+          "duration": 60,
+          "description": "An overview of DevOps principles and practices, including continuous integration and continuous deployment."
+        },
+        {
+          "title": "The Importance of User Experience (UX) Design",
+          "speakers": ["Chris Blue"],
+          "category": ["UX", "Design"],
+          "duration": 60,
+          "description": "Understand the key principles of UX design and how to create user-centered products."
+        }
+      ];
+
+      renderSchedule(talks);
+
+      searchInput.addEventListener('input', () => {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredTalks = talks.filter(talk => 
+          talk.category.some(cat => cat.toLowerCase().includes(searchTerm))
+        );
+        renderSchedule(filteredTalks);
+      });
+
+      function renderSchedule(talksToRender) {
+        scheduleElement.innerHTML = '';
+        let currentTime = new Date();
+        currentTime.setHours(10, 0, 0, 0);
+
+        talksToRender.forEach((talk, index) => {
+          if (index === 3) {
+            const lunchBreak = document.createElement('div');
+            lunchBreak.className = 'break';
+            const lunchStart = new Date(currentTime);
+            const lunchEnd = new Date(currentTime.getTime() + 60 * 60 * 1000);
+            lunchBreak.innerHTML = `Lunch Break (${formatTime(lunchStart)} - ${formatTime(lunchEnd)})`;
+            scheduleElement.appendChild(lunchBreak);
+            currentTime.setTime(currentTime.getTime() + 60 * 60 * 1000);
+          }
+
+          const talkElement = document.createElement('div');
+          talkElement.className = 'talk';
+
+          const talkStart = new Date(currentTime);
+          const talkEnd = new Date(currentTime.getTime() + talk.duration * 60 * 1000);
+
+          talkElement.innerHTML = `
+            <div class="time">${formatTime(talkStart)} - ${formatTime(talkEnd)}</div>
+            <h2>${talk.title}</h2>
+            <div class="speakers">${talk.speakers.join(', ')}</div>
+            <div class="description">${talk.description}</div>
+            <div class="categories">
+              ${talk.category.map(cat => `<span class="category">${cat}</span>`).join('')}
+            </div>
+          `;
+          scheduleElement.appendChild(talkElement);
+
+          currentTime.setTime(talkEnd.getTime() + 10 * 60 * 1000);
+        });
+      }
+
+      function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+    });
+  </script>
+</body>
+</html>
